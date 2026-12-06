@@ -45,8 +45,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@axe-core/playwright": "^4.13.0",
-    "@playwright/test": "^1.63.0",
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.63.0",
     "@resvg/resvg-js": "^2.6.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -58,13 +58,13 @@
     "globals": "^17.13.0",
     "jsdom": "^30.1.1",
     "minimatch": "^11.0.10",
-    "monocart-coverage-reports": "^2.13.0",
+    "monocart-coverage-reports": "2.13.0",
     "prettier": "^3.9.9",
     "prettier-plugin-astro": "^1.1.0",
     "satori": "^0.64.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.71.0",
-    "vitest": "^5.0.3"
+    "vitest": "5.0.3"
   },
   "description": "Portfolio of Subham Raj, Senior Frontend Engineer. Break the site, watch him fix it."
 }
