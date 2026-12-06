@@ -8,7 +8,7 @@ Built with Astro 7 (static output), React 19 islands and nanostores.
 ## Quick start
 
 ```sh
-nvm use 22            # Node >= 22.22
+nvm use 22            # Node >= 22.23.4
 npm ci
 npm run dev           # http://localhost:4321
 npm run verify        # every quality gate, the same as CI
