@@ -66,5 +66,8 @@
     "typescript-eslint": "^8.71.0",
     "vitest": "5.0.3"
   },
-  "description": "Portfolio of Subham Raj, Senior Frontend Engineer. Break the site, watch him fix it."
+  "description": "Portfolio of Subham Raj, Senior Frontend Engineer. Break the site, watch him fix it.",
+  "overrides": {
+    "playwright-core": "1.63.0"
+  }
 }
