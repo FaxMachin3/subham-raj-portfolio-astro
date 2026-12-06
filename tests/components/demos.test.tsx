@@ -89,6 +89,70 @@ describe('PlotFix break', () => {
 });
 
 describe('NetworkFix', () => {
+  it('loads only an intersecting panel and stops observing it after the request starts', async () => {
+    let panels:
+      | {
+          notify: IntersectionObserverCallback;
+          observer: IntersectionObserver;
+          unobserve: ReturnType<typeof vi.fn>;
+        }
+      | undefined;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        root: Element | Document | null;
+        unobserve = vi.fn();
+        constructor(
+          private notify: IntersectionObserverCallback,
+          options?: IntersectionObserverInit,
+        ) {
+          this.root = options?.root ?? null;
+          if (this.root)
+            panels = {
+              notify,
+              observer: this as unknown as IntersectionObserver,
+              unobserve: this.unobserve,
+            };
+        }
+        observe(target: Element) {
+          if (!this.root)
+            this.notify(
+              [{ target, isIntersecting: true } as IntersectionObserverEntry],
+              this as unknown as IntersectionObserver,
+            );
+        }
+        disconnect() {}
+      },
+    );
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ name: 'Visible exchange', risk: 'Low' })));
+    vi.stubGlobal('fetch', fetch);
+    $targets.setKey('network', null);
+    $statuses.setKey('network', 'healthy');
+    const { container } = render(<NetworkFix productionNote="note" />);
+    const panel = container.querySelector('[data-id="1"]')!;
+    expect(panels).toBeDefined();
+    act(() =>
+      panels!.notify(
+        [{ target: panel, isIntersecting: false } as IntersectionObserverEntry],
+        panels!.observer,
+      ),
+    );
+    expect(fetch).not.toHaveBeenCalled();
+    await act(async () =>
+      panels!.notify(
+        [{ target: panel, isIntersecting: true } as IntersectionObserverEntry],
+        panels!.observer,
+      ),
+    );
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith(
+      '/data/entities/1.json',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+    expect(panels!.unobserve).toHaveBeenCalledWith(panel);
+    expect(container.textContent).toContain('Visible exchange');
+  });
+
   it('ignores a panel response that arrives after a newer run started', async () => {
     const pending: ((r: Response) => void)[] = [];
     // jsdom has no Element.scrollTo.
