@@ -1,0 +1,40 @@
+name: Coverage diagnostic
+on: [push]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage
+          run-id: 47626873889
+          github-token: ${{ github.token }}
+          path: previous-coverage
+      - run: |
+          node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const { createRequire } = require('node:module');
+          const { inflateSync } = createRequire(require.resolve('monocart-coverage-reports'))('lz-utils');
+          function walk(dir) { return fs.readdirSync(dir, {withFileTypes:true}).flatMap(e => e.isDirectory() ? walk(path.join(dir,e.name)) : [path.join(dir,e.name)]); }
+          let data;
+          for (const file of walk('previous-coverage')) {
+            if (!/\.(js|html)$/.test(file)) continue;
+            const text = fs.readFileSync(file,'utf8');
+            const match = text.match(/window\.reportData = '([^']+)'/);
+            if (match) { data = JSON.parse(inflateSync(match[1])); break; }
+          }
+          if (!data) throw Error('No coverage data');
+          for (const file of data.files.filter(f => f.sourcePath.endsWith('NetworkFix.tsx'))) {
+            console.log(JSON.stringify({path:file.sourcePath,missing:file.data.statements.filter(r => r.count===0).map(r => ({...r,text:file.source.slice(Math.max(0,r.start-100),r.end+100)}))}));
+          }
+          NODE
