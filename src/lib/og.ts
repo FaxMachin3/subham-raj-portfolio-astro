@@ -70,6 +70,7 @@ export async function renderOgImage({ eyebrow, title, metric, metricLabel }: OgC
     {
       width: '100%',
       height: '100%',
+      boxSizing: 'border-box',
       display: 'flex',
       flexDirection: 'column',
       justifyContent: 'space-between',

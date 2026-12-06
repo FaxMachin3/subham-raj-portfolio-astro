@@ -50,8 +50,18 @@ export const mergedOptions = {
   reports: [['console-summary'], ['console-details', { skipPercent: 100 }], ['v8'], ['lcovonly']],
   // Files no test loads still count, as 0%.
   all: { dir: ['./src'], filter: (filePath) => inScope(filePath) },
-  onEnd: ({ summary }) => {
+  onEnd: ({ summary, files }) => {
     const below = ['statements', 'branches', 'functions', 'lines'].filter((k) => summary[k].pct < 100);
-    if (below.length) throw new Error(`Coverage below 100% for: ${below.join(', ')}`);
+    if (below.length) {
+      for (const file of files) {
+        for (const range of file.data?.statements?.filter((range) => range.count === 0 && !range.ignored) ??
+          []) {
+          console.error(
+            `${file.sourcePath}: uncovered statement ${range.start}-${range.end}: ${file.source?.slice(range.start, range.end)}`,
+          );
+        }
+      }
+      throw new Error(`Coverage below 100% for: ${below.join(', ')}`);
+    }
   },
 };
